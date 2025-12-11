@@ -1,0 +1,134 @@
+Here are **useful SQL commands** you can use for a Tic Tac Toe game — depending on what you want to store (game history, players, scores, moves, etc.).
+You can pick the parts you need.
+
+---
+
+# ✅ **1. Create database**
+
+```sql
+CREATE DATABASE tic_tac_toe;
+USE tic_tac_toe;
+```
+
+---
+
+# ✅ **2. Store Game Results (Winner, moves, date/time)**
+
+This table stores each game as **one record**.
+
+```sql
+CREATE TABLE game_results (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    winner ENUM('X', 'O', 'Draw') NOT NULL,
+    total_moves INT NOT NULL,
+    played_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+```
+
+### Insert a game result:
+
+```sql
+INSERT INTO game_results (winner, total_moves)
+VALUES ('X', 7);
+```
+
+---
+
+# ✅ **3. Store Players (optional)**
+
+If your game has usernames or login:
+
+```sql
+CREATE TABLE players (
+    player_id INT AUTO_INCREMENT PRIMARY KEY,
+    username VARCHAR(50) UNIQUE NOT NULL,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+```
+
+Insert players:
+
+```sql
+INSERT INTO players (username)
+VALUES ('player1'), ('player2');
+```
+
+---
+
+# ✅ **4. Store Each Move of Each Game (Detailed History)**
+
+If you want to store **every move** made in each game:
+
+```sql
+CREATE TABLE game_moves (
+    move_id INT AUTO_INCREMENT PRIMARY KEY,
+    game_id INT NOT NULL,
+    player ENUM('X', 'O') NOT NULL,
+    cell_position INT NOT NULL,   -- 0–8 for the 3×3 grid
+    move_number INT NOT NULL,
+    made_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+
+    FOREIGN KEY (game_id) REFERENCES game_results(id)
+);
+```
+
+Insert a move:
+
+```sql
+INSERT INTO game_moves (game_id, player, cell_position, move_number)
+VALUES (1, 'X', 4, 1);
+```
+
+---
+
+# ✅ **5. Store Scoreboard (Total Wins of Each Player)**
+
+If you want to track score over time:
+
+```sql
+CREATE TABLE scoreboard (
+    player ENUM('X', 'O') PRIMARY KEY,
+    wins INT DEFAULT 0,
+    losses INT DEFAULT 0,
+    draws INT DEFAULT 0
+);
+```
+
+Initialize:
+
+```sql
+INSERT INTO scoreboard (player, wins, losses, draws)
+VALUES ('X', 0, 0, 0), ('O', 0, 0, 0);
+```
+
+Update when X wins:
+
+```sql
+UPDATE scoreboard
+SET wins = wins + 1
+WHERE player = 'X';
+
+UPDATE scoreboard
+SET losses = losses + 1
+WHERE player = 'O';
+```
+
+---
+
+# ✅ **6. View All Game Results**
+
+```sql
+SELECT * FROM game_results ORDER BY played_at DESC;
+```
+
+---
+
+# ✅ **7. Delete All Game Data (reset)**
+
+```sql
+DELETE FROM game_results;
+DELETE FROM game_moves;
+UPDATE scoreboard SET wins = 0, losses = 0, draws = 0;
+```
+
+---
